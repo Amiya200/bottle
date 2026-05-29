@@ -3,6 +3,7 @@
 "./Core/Src/ble_jdy29.o"
 "./Core/Src/ble_protocol.o"
 "./Core/Src/bma253.o"
+"./Core/Src/bringup_test.o"
 "./Core/Src/buzzer.o"
 "./Core/Src/data_storage.o"
 "./Core/Src/device_state.o"

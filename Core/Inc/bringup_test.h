@@ -8,15 +8,31 @@
  * HydraSense — Hardware Bring-up / Self-Test module
  * ----------------------------------------------------------------------------
  * Proves each core subsystem is wired and alive BEFORE the full app stack:
- *   1. WS2812B RGB ring (PA8 / TIM1_CH1 + DMA)
- *   2. NTC temperature  (PA3 / ADC_IN3)
- *   3. TDS sensor       (PA2 / ADC_IN2, drive PA6)
- *   4. HX711 load cell  (PA4 DOUT / PA5 SCK)
+ *   1. WS2812B RGB ring  (PA8 / TIM1_CH1 + DMA)  via WS2812B_SelfTest()
+ *   2. NTC temperature   (PA3 / ADC_IN3)
+ *   3. TDS sensor        (PA2 / ADC_IN2, drive PA6)
+ *   4. HX711 load cell   (PA4 DOUT / PA5 SCK)
  *
  * Every reading is published into the global volatile struct g_test, so you
- * can add 'g_test' to STM32CubeIDE -> Live Expressions and watch live over SWD.
+ * can add 'g_test' to STM32CubeIDE → Live Expressions (Window → Show View →
+ * Live Expressions) and watch all values live over SWD.
  *
- * Enable by building with -DBRINGUP_TEST_MODE (see main.c).
+ * Enable by building with -DBRINGUP_TEST_MODE (Project Properties →
+ * C/C++ Build → Settings → MCU GCC Compiler → Preprocessor → Defined symbols).
+ *
+ * RGB self-test (WS2812B_SelfTest inside BringUp_RunOnce):
+ *   Phase 1  ALL RED    800 ms
+ *   Phase 2  ALL GREEN  800 ms
+ *   Phase 3  ALL BLUE   800 ms
+ *   Phase 4  ALL WHITE  800 ms
+ *   Phase 5  RAINBOW    1200 ms  (10 hues)
+ *   Phase 6  ALTERNATE  800 ms   even=RED, odd=GREEN
+ *   Phase 7  PIXEL WALK 120 ms × 10 positions
+ *   Phase 8  ALL OFF    300 ms
+ *
+ * g_test.rgb_send_count > 0  → DMA is completing frames  (PASS)
+ * g_test.rgb_send_count == 0 → DMA never completed        (FAIL → check MSP)
+ * g_test.rgb_busy             → 1 while frame is in flight
  * ==========================================================================*/
 
 typedef enum {
@@ -34,7 +50,7 @@ typedef struct {
 
     /* ---- NTC temperature ---- */
     volatile uint16_t     ntc_adc_raw;
-    volatile int16_t      ntc_temp_x10;   /* 235 = 23.5 C */
+    volatile int16_t      ntc_temp_x10;   /* 235 = 23.5 °C */
     volatile TestStatus_t ntc_status;
 
     /* ---- TDS ---- */
