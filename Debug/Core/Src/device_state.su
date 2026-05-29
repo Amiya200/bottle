@@ -1,0 +1,4 @@
+../Core/Src/device_state.c:51:6:Device_Init	8	static
+../Core/Src/device_state.c:58:6:Device_PostEvent	0	static
+../Core/Src/device_state.c:63:6:Device_Run	16	static
+../Core/Src/device_state.c:129:15:Device_GetState	0	static
